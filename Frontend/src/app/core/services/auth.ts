@@ -1,50 +1,72 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = `${environment.apiUrl}/auth`; 
 
-  constructor(private http: HttpClient) { }
+  private apiUrl = environment.apiUrl;
 
-  login(credentials: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
-      tap((res: any) => {
-        if (res.token) {
-          // Limpiamos antes de guardar para evitar basura de sesiones anteriores
-          localStorage.clear();
-          localStorage.setItem('token', res.token);
-          localStorage.setItem('rol', res.rol || 'user');
-          localStorage.setItem('user_id', res.id.toString());
-        }
-      })
-    );
+  constructor(private http: HttpClient) {}
+
+  // ================= LOGIN =================
+  login(data: { email: string; password: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/login`, data);
   }
 
-  register(user: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/register`, user);
+  // ================= REGISTER =================
+  register(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/register`, data);
   }
 
-  getRol(): string {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('rol') || 'user';
-    }
-    return 'user';
+  // ================= GUARDAR TOKEN =================
+  saveToken(token: string): void {
+    localStorage.setItem('token', token);
   }
 
+  // ================= OBTENER TOKEN =================
+  getToken(): string | null {
+    return localStorage.getItem('token');
+  }
+
+  // ================= GUARDAR USER =================
+  saveUser(user: any): void {
+    localStorage.setItem('user', JSON.stringify(user));
+  }
+
+  // ================= OBTENER USER =================
+  getUser(): any {
+    const user = localStorage.getItem('user');
+    return user ? JSON.parse(user) : null;
+  }
+
+  // ================= OBTENER ROL =================
+  getRol(): string | null {
+    const user = this.getUser();
+    return user?.role || null;
+  }
+
+  // ================= CHECK LOGIN =================
   isLoggedIn(): boolean {
-    if (typeof window !== 'undefined') {
-      return !!localStorage.getItem('token');
-    }
-    return false;
+    return !!this.getToken();
   }
 
-  logout() {
-    localStorage.clear();
-    window.location.href = '/login';
+  // ================= LOGOUT =================
+  logout(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+  }
+
+  // ================= HEADERS PARA PETICIONES =================
+  getAuthHeaders(): HttpHeaders {
+    const token = this.getToken();
+
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      Authorization: token ? `Bearer ${token}` : ''
+    });
   }
 }
