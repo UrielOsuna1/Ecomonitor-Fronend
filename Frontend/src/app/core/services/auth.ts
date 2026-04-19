@@ -13,8 +13,8 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   // ================= LOGIN =================
-  login(data: { email: string; password: string }): Observable<any> {
-    return this.http.post(`${this.apiUrl}/auth/login`, data);
+  login(credentials: { email: string; password: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/login`, credentials);
   }
 
   // ================= REGISTER =================
@@ -22,45 +22,41 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/auth/register`, data);
   }
 
-  // ================= GUARDAR TOKEN =================
+  // ================= TOKEN =================
   saveToken(token: string): void {
     localStorage.setItem('token', token);
   }
 
-  // ================= OBTENER TOKEN =================
   getToken(): string | null {
     return localStorage.getItem('token');
   }
 
-  // ================= GUARDAR USER =================
+  // ================= USER =================
   saveUser(user: any): void {
     localStorage.setItem('user', JSON.stringify(user));
   }
 
-  // ================= OBTENER USER =================
   getUser(): any {
     const user = localStorage.getItem('user');
     return user ? JSON.parse(user) : null;
   }
 
-  // ================= OBTENER ROL =================
   getRol(): string | null {
     const user = this.getUser();
-    return user?.role || null;
+    return user?.rol || null; //  corregido (antes decía role)
   }
 
-  // ================= CHECK LOGIN =================
+  // ================= SESSION =================
   isLoggedIn(): boolean {
     return !!this.getToken();
   }
 
-  // ================= LOGOUT =================
   logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
   }
 
-  // ================= HEADERS PARA PETICIONES =================
+  // ================= HEADERS =================
   getAuthHeaders(): HttpHeaders {
     const token = this.getToken();
 

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../core/services/auth'; 
+import { AuthService } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-login',
@@ -12,8 +12,10 @@ import { AuthService } from '../../../core/services/auth';
   styleUrl: './login.css'
 })
 export class LoginComponent {
+
   email: string = '';
   password: string = '';
+  loading: boolean = false;
 
   constructor(private router: Router, private authService: AuthService) {}
 
@@ -23,23 +25,29 @@ export class LoginComponent {
       return;
     }
 
-    const credentials = { email: this.email, password: this.password };
+    this.loading = true;
+
+    const credentials = {
+      email: this.email,
+      password: this.password
+    };
 
     this.authService.login(credentials).subscribe({
       next: (res: any) => {
-        // 1. Guardamos el objeto usuario para la UI
-        localStorage.setItem('usuario', JSON.stringify(res)); 
-        
-        // 2. Guardamos el TOKEN CRÍTICO para el Interceptor
-        localStorage.setItem('token', res.token); 
-        
+        //  usar el service (mejor práctica)
+        this.authService.saveToken(res.token);
+        this.authService.saveUser(res);
+
         this.router.navigate(['/dashboard']);
       },
       error: (err: any) => {
+        console.error(err);
         alert(err.error?.message || "Credenciales incorrectas");
+        this.loading = false;
       }
     });
   }
+
   goRegister() {
     this.router.navigate(['/register']);
   }
