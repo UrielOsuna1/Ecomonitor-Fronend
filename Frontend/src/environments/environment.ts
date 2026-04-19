@@ -1,3 +1,4 @@
 export const environment = {
-  apiUrl: 'https://ecomonitor-backend-production-4fd9.up.railway.app/api'
+  apiUrl: 'ecomonitor-backend-production-4fd9.up.railway.app/api'
 };
+
